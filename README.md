@@ -27,7 +27,7 @@ create policy app_sessions on atlas.sessions to atlas_app using (true) with chec
 create policy app_rate on atlas.rate_windows to atlas_app using (true) with check (true);
 ```
 
-5. Configura `DATABASE_URL` con el host y puerto del pooler, el usuario `atlas_app.<referencia-del-proyecto>` y la contraseña codificada como URL. Usa TLS con validación de certificado. Copia la URL del proyecto y las claves de servidor en las variables de `.env.example`. [Conexión PostgreSQL](https://supabase.com/docs/guides/database/connecting-to-postgres) y [buckets privados](https://supabase.com/docs/guides/storage/buckets/fundamentals).
+5. Configura `DATABASE_URL` con el host y puerto del pooler, el usuario `atlas_app.<referencia-del-proyecto>` y la contraseña codificada como URL. Descarga el certificado público en **Database Settings → SSL Configuration** de Supabase y pega su contenido PEM en `DATABASE_CA_CERT` para verificar la conexión. Copia la URL del proyecto y las claves de servidor en las variables de `.env.example`. [Conexión PostgreSQL](https://supabase.com/docs/guides/database/connecting-to-postgres) y [buckets privados](https://supabase.com/docs/guides/storage/buckets/fundamentals).
 6. Importa el repositorio privado a Vercel cuando autorices publicar. Selecciona Node.js 24 y configura `APP_ORIGIN` con la URL HTTPS sin barra final. Genera `HELP_SECRET` y `CRON_SECRET` aleatorios e independientes de al menos 32 caracteres. Usa bases distintas para previsualizaciones y producción.
 
 ## Avisos

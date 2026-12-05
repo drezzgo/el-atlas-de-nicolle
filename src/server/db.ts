@@ -5,6 +5,7 @@ import { Pool } from 'pg';
 import type { PGlite } from '@electric-sql/pglite';
 import type { Atlas } from '../domain/model';
 import { initialAtlas } from './seed';
+import { databaseConfig } from './database-config';
 
 export const local = () => process.env.NODE_ENV === 'development' && process.env.ATLAS_LOCAL === '1';
 type Query = <T extends Record<string, unknown> = Record<string, unknown>>(sql: string, args?: unknown[]) => Promise<T[]>;
@@ -23,7 +24,7 @@ async function database() {
     return { embedded: await globalDb.atlasLocal };
   }
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL sin configurar');
-  globalDb.atlasPg ??= new Pool({ connectionString: process.env.DATABASE_URL, max: 3,
+  globalDb.atlasPg ??= new Pool({ ...databaseConfig(process.env.DATABASE_URL, process.env.DATABASE_CA_CERT), max: 3,
     connectionTimeoutMillis: 5000, idleTimeoutMillis: 10000 });
   return { pool: globalDb.atlasPg };
 }
