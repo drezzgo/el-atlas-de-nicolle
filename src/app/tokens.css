@@ -1,0 +1,13 @@
+:root{
+ --night:#211624;--night-lit:#38253d;--plum-dark:#452d49;--berry:#6a416c;--wax-rim:#997396;
+ --paper-sheen:#f1eee540;--wax-inset:#4f30577d;--wax-text:#f1c9df;
+ --topo:#9a7698;--paper:#f1eee5;--ivory:#faf6e9;--cream:#e8dfcb;--paper-edge:#cec0a6;
+ --ink:#292e29;--paper-muted:#ded1dc;--forest:#273e32;--moss:#66795f;--engraving:#655846;
+ --rule:#b7a991;--rule-dark:#684e68;--gold:#dbbf92;--flame:#c78642;--candle-haze:#edca8699;
+ --wine:#824c59;--rust:#884e37;--focus:#b77c25;--black-shadow:#110d16b0;
+ --radio-dark:#192c23;--radio-text:#d4dfbd;
+ --disabled-fill:#bfb1b9;--disabled-ink:#342a35;
+ --serif:'Fraunces Variable',Georgia,serif;--body:'Source Sans 3 Variable',Arial,sans-serif;
+ --mono:ui-monospace,'Courier New',monospace;
+ --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='154' height='154' viewBox='0 0 154 154'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.94' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0h154v154H0z' opacity='.115' filter='url(%23n)'/%3E%3C/svg%3E");
+}

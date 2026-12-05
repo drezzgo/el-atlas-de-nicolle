@@ -1,0 +1,1 @@
+{ "crons": [{ "path": "/api/outbox", "schedule": "17 14 * * *" }] }
