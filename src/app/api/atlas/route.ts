@@ -4,14 +4,12 @@ import { authenticate, clientKey, cookieName, cookieOptions, createSession, drop
 import { act, activeNumber, AtlasError, grant, issueCode, project, queue, type ParticipantAction } from '@/server/experience';
 import { allowRate, editAtlas, query, readAtlas } from '@/server/db';
 import { digest, equal, token } from '@/server/security';
-import { id, memorySchema, missionSchema, profileSchema, tripSchema } from '@/server/schemas';
+import { atlasRequestSchema, memorySchema, missionSchema, profileSchema, tripSchema } from '@/server/schemas';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 const participant = z.enum(['open', 'start', 'help', 'fallback', 'code', 'answer', 'skipPhysical', 'preferences', 'pack', 'reveal', 'memory', 'compass']);
-const bodySchema = z.object({ action: z.string().max(40), id: id.optional(), value: z.string().max(8000).optional(),
-  flag: z.boolean().optional(), position: z.number().int().positive().optional(), data: z.unknown().optional() });
-type Body = z.infer<typeof bodySchema>;
+type Body = z.infer<typeof atlasRequestSchema>;
 const response = (data: unknown, status = 200) => NextResponse.json(data, {
   status, headers: { 'Cache-Control': 'private, no-store' },
 });
@@ -41,7 +39,7 @@ export async function POST(request: Request) {
     if (!sameOrigin(request)) throw new AtlasError('Origen de la solicitud inválido.', 403);
     const text = await request.text();
     if (text.length > 250000) throw new AtlasError('El formulario es demasiado largo.', 413);
-    const input = bodySchema.parse(JSON.parse(text));
+    const input = atlasRequestSchema.parse(JSON.parse(text));
     if (input.action === 'exchange') {
       if (!await allowRate('exchange-' + clientKey(request), 25, 600)) throw new AtlasError('Espera unos minutos antes de intentar de nuevo.', 429);
       const state = await readAtlas();

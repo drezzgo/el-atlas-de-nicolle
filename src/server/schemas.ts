@@ -1,8 +1,18 @@
 import { z } from 'zod';
-import { cipherNames, plain } from '../domain/ciphers';
+import { cipherNames, plain } from '../domain/ciphers.ts';
 
 const copy = z.string().max(8000);
 export const id = z.string().regex(/^[a-z0-9][a-z0-9-]{0,70}$/).refine(value => !['constructor', 'prototype'].includes(value));
+const deliveryId = z.string().max(128).regex(/^\d+-[a-zA-Z0-9_-]+-(?:email|whatsapp)(?:-respaldo)?$/);
+export const atlasRequestSchema = z.object({
+  action: z.string().max(40), id: z.string().optional(), value: copy.optional(),
+  flag: z.boolean().optional(), position: z.number().int().positive().optional(), data: z.unknown().optional(),
+}).superRefine((request, ctx) => {
+  const schema = request.action === 'retry' ? deliveryId : id.optional();
+  if (!schema.safeParse(request.id).success) {
+    ctx.addIssue({ code: 'custom', path: ['id'], message: 'Identificador no válido.' });
+  }
+});
 const media = z.string().regex(/^(?:[a-f0-9-]{36}\.(?:jpg|png|webp)|)$/);
 const art = z.enum(['start', 'signal', 'stars', 'summit', 'memory', 'secret']);
 const events = z.enum(['letter', 'help', 'manual', 'step', 'mission', 'achievement', 'reveal']);

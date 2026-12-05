@@ -172,6 +172,18 @@ test('la invitación, cuatro misiones, asistencia, progreso y privacidad funcion
   await admin.getByRole('button', { name: 'Avisos', exact: true }).click();
   await expect(admin.getByText('Nueva estampa conseguida: «El comienzo».')).toHaveCount(1);
   await expect(admin.getByText('Entrega externa desactivada en desarrollo local.').first()).toBeVisible();
+  await admin.getByRole('button', { name: 'Poner aviso de prueba en cola' }).click();
+  const testNotice = admin.locator('.admin-record').filter({ hasText: 'Este es un aviso de prueba del atlas.' });
+  const refreshNotices = admin.getByRole('button', { name: 'Actualizar registro' });
+  await expect.poll(async () => {
+    await refreshNotices.click();
+    return testNotice.textContent();
+  }).toContain('1 intentos');
+  await testNotice.getByRole('button', { name: 'Reintentar envío' }).click();
+  await expect.poll(async () => {
+    await refreshNotices.click();
+    return testNotice.textContent();
+  }).toContain('2 intentos');
   const before = await page.request.get('/api/atlas').then(result => result.json());
   await command(admin.request, 'preview', { data: { scenario: 'sealed', date: '2026-12-05T00:00:00Z' } });
   expect((await page.request.get('/api/atlas').then(result => result.json())).stamps).toEqual(before.stamps);

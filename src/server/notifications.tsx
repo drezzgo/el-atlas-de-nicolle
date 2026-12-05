@@ -10,11 +10,19 @@ class DeliveryError extends Error {
 }
 const uncertainTwilio = () => new DeliveryError('Twilio no confirmó el envío. Consulta el registro del proveedor antes de reintentar.', false, true);
 
+function missingProviderSettings(provider: string, settings: Record<string, string | undefined>) {
+  const missing = Object.entries(settings).filter(([, value]) => !value?.trim()).map(([key]) => key);
+  return new DeliveryError(provider + ' requiere configurar ' + missing.join(', ') + ' en Vercel.');
+}
+
 async function send(item: Delivery, email: string, phone: string) {
   if (local()) throw new DeliveryError('Entrega externa desactivada en desarrollo local.');
   if (item.channel === 'whatsapp') {
     const { TWILIO_ACCOUNT_SID: sid, TWILIO_AUTH_TOKEN: key, TWILIO_WHATSAPP_FROM: from, TWILIO_CONTENT_SID: template } = process.env;
-    if (!sid || !key || !from || !template || !/^\d{8,15}$/.test(phone)) throw new DeliveryError('WhatsApp Business requiere remitente, número y plantilla aprobada.');
+    if (!sid?.trim() || !key?.trim() || !from?.trim() || !template?.trim()) {
+      throw missingProviderSettings('WhatsApp Business', { TWILIO_ACCOUNT_SID: sid, TWILIO_AUTH_TOKEN: key, TWILIO_WHATSAPP_FROM: from, TWILIO_CONTENT_SID: template });
+    }
+    if (!/^\d{8,15}$/.test(phone)) throw new DeliveryError('Configura un número de destino internacional para WhatsApp.');
     let response: Response;
     try {
       response = await fetch('https://api.twilio.com/2010-04-01/Accounts/' + sid + '/Messages.json', {
@@ -27,13 +35,20 @@ async function send(item: Delivery, email: string, phone: string) {
       throw uncertainTwilio();
     }
     if (response.status >= 500) throw uncertainTwilio();
-    if (!response.ok) throw new DeliveryError('Twilio respondió con HTTP ' + response.status + '.', response.status === 429);
+    if (!response.ok) {
+      const error = await response.json().catch(() => null) as { code?: number } | null;
+      const providerCode = Number.isInteger(error?.code) ? ' (código ' + error?.code + ')' : '';
+      throw new DeliveryError('Twilio respondió con HTTP ' + response.status + providerCode + '.', response.status === 429);
+    }
     const result = await response.json().catch(() => null) as { sid?: string } | null;
     if (!result?.sid || !/^SM[a-f0-9]{32}$/i.test(result.sid)) throw uncertainTwilio();
     return result.sid;
   }
   const { RESEND_API_KEY: key, EMAIL_FROM: from, APP_ORIGIN: origin } = process.env;
-  if (!key || !from || !origin || !email) throw new DeliveryError('Resend requiere remitente verificado, destinatario y origen.');
+  if (!key?.trim() || !from?.trim() || !origin?.trim()) {
+    throw missingProviderSettings('Resend', { RESEND_API_KEY: key, EMAIL_FROM: from, APP_ORIGIN: origin });
+  }
+  if (!email) throw new DeliveryError('Configura un correo de destino para los avisos.');
   const { data, error } = await new Resend(key).emails.send({
     from, to: email, subject: item.kind === 'help' ? 'Tu exploradora necesita asistencia scout' : 'Noticias de la expedición',
     react: <NotificationEmail text={item.text} origin={origin} />,
